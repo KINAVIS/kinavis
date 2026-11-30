@@ -346,8 +346,13 @@ pub struct CfgValget<'a> {
 }
 
 impl<'a> CfgValget<'a> {
-    /// Version 1 (a response) only; version 0 is a poll sent to the receiver.
-    pub(crate) fn decode(payload: &'a [u8]) -> Option<Self> {
+    /// Decodes the header of a checked `CFG-VALGET` response.
+    ///
+    /// The caller selects the frame's class and ID. A missing header or a
+    /// version other than 1 returns `None`. [`Self::values`] validates the
+    /// key–value pairs as they are read.
+    #[must_use]
+    pub fn decode(payload: &'a [u8]) -> Option<Self> {
         if u8_at(payload, 0)? != 1 {
             return None;
         }

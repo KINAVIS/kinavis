@@ -238,9 +238,15 @@ pub struct NavPvt {
 }
 
 impl NavPvt {
-    /// Payload of 92 bytes; 84 before protocol 15, without vehicle heading
-    /// and declination.
-    pub(crate) fn decode(bytes: &[u8]) -> Result<Self, UbxError> {
+    /// Decodes the payload of a checked `NAV-PVT` frame.
+    ///
+    /// The caller selects the frame's class and ID. The payload is 92 bytes,
+    /// or 84 before protocol 15 when vehicle heading and declination are absent.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`UbxError`] if the payload length or a field value is invalid.
+    pub fn decode(bytes: &[u8]) -> Result<Self, UbxError> {
         let p = Payload::new(bytes, PVT, &[92, 84])?;
         let valid = p.u8(11)?;
         let flags = p.u8(21)?;
